@@ -1,0 +1,1 @@
+A platform like this can be abused to launder stolen goods or exploit return policies.
