@@ -35,3 +35,16 @@ def per_field_report(y_true, y_pred):
             "support": int(m["support"]),
         }
     return result
+def align_labels(word_ids, word_labels):
+    """One label per sub-token: the word's label on its first sub-token, -100 elsewhere."""
+    out=[]
+    prev=None
+    for w in word_ids:
+        if w is None:
+            out.append(-100)
+        elif w!=prev:
+            out.append(word_labels[w])
+        else:
+            out.append(-100)
+        prev=w
+    return out

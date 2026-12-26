@@ -1,5 +1,5 @@
 import pytest
-from extraction_utils import chunk_ranges, normalize_boxes, per_field_report
+from extraction_utils import chunk_ranges, normalize_boxes, per_field_report, align_labels
 
 def test_empty():
     assert chunk_ranges(0, 150) == []
@@ -63,3 +63,19 @@ def test_report_order_id_field():
     y = [["B-ORDER_ID", "O"]]
     r = per_field_report(y, y)
     assert r["ORDER_ID"]["f1"] == pytest.approx(1.0)
+
+def test_align_basic():
+    word_ids = [None, 0, 0, 1, 2, 2, 2, None]
+    word_labels = [5, 7, 0]
+    assert align_labels(word_ids, word_labels) == [-100, 5, -100, 7, 0, -100, -100, -100]
+
+def test_align_only_special_tokens():
+    assert align_labels([None, None], []) == [-100, -100]
+
+def test_align_length_matches_word_ids():
+    word_ids = [None, 0, 1, 1, 1, 2, None]
+    assert len(align_labels(word_ids, [1, 2, 3])) == len(word_ids)
+
+def test_align_label_zero_is_kept():
+    # label id 0 is a real label, not "missing"
+    assert align_labels([None, 0, None], [0]) == [-100, 0, -100]
