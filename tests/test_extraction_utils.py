@@ -1,6 +1,6 @@
 import pytest
 from extraction_utils import chunk_ranges, normalize_boxes, per_field_report, align_labels
-from extraction_utils import make_chunks
+from extraction_utils import make_chunks, decode_predictions
 import labels
 
 REAL_NAMES = ["S-COMPANY", "S-DATE", "S-ADDRESS", "S-TOTAL", "O"]
@@ -108,3 +108,26 @@ def test_make_chunks_clamps_boxes():
 
 def test_make_chunks_empty():
     assert make_chunks([], [], [], REAL_NAMES) == []
+
+def test_decode_skips_ignored():
+    label_ids = [[-100, 1, -100, 2, 0, -100]]
+    pred_ids  = [[0,    1,  1,   2, 3,  0]]
+    y_true, y_pred = decode_predictions(pred_ids, label_ids, labels.ID2LABEL)
+    assert y_true == [["B-COMPANY", "I-COMPANY", "O"]]
+    assert y_pred == [["B-COMPANY", "I-COMPANY", "B-DATE"]]
+
+def test_decode_keeps_chunks_separate():
+    label_ids = [[-100, 1, -100], [-100, 3, 4]]
+    pred_ids  = [[0, 1, 0], [0, 3, 4]]
+    y_true, y_pred = decode_predictions(pred_ids, label_ids, labels.ID2LABEL)
+    assert y_true == [["B-COMPANY"], ["B-DATE", "I-DATE"]]
+    assert y_pred == y_true
+
+def test_decode_empty():
+    assert decode_predictions([], [], labels.ID2LABEL) == ([], [])
+
+def test_decode_length_mismatch_raises():
+    with pytest.raises(ValueError):
+        decode_predictions([[0, 1]], [[0]], labels.ID2LABEL)
+    with pytest.raises(ValueError):
+        decode_predictions([[0]], [[0], [1]], labels.ID2LABEL)

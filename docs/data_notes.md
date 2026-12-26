@@ -87,11 +87,16 @@ This check only finds absent labels. It cannot find labels on the wrong words (s
   - TOTAL wrong in 1 of 20 (receipt 0)
   - Other 19 look plausible. I did not verify them against the images.
 - Sample size is 20 and not random (first 20 rows). This is not a dataset-wide error rate. A random sample of 50-100 with image checks would give a better estimate.
+- The 9 train receipts also present in test are dropped from training to prevent train/test leakage.
 
 ## 9. Oddities and open questions
 
-- Duplicate measurement: 2 exact duplicate pairs in train, 0 exact duplicate pairs in test, and 0 exact duplicate pairs across train vs test. No near-duplicates are found at Jaccard 0.9 (untested threshold, not yet inspected).
-- Receipt indices 12 and 15 are not exact duplicates; their Jaccard similarity is 0.699.
+- Duplicate measurement: 7 duplicate clusters in train, 3 duplicate clusters in test, and 9 train/test duplicate pairs. These counts are a lower bound because the matching rule misses receipts with a missing or wrong tag.
+  - 12/15: confirmed by image.
+  - 16/18: confirmed by image.
+  - 453/test176: confirmed by image.
+  - 471/472: different purchase.
+  - The remaining clusters/pairs are identified by tag key and are not image-checked.
 - Useful later as a real-data test case for Stage 3 (duplicate detection).
 - Label scheme: no ORDER_ID or ITEM tags exist in SROIE (those 2 of my 6 fields come only from synthetic data). Receipts do contain invoice/document numbers (receipt 0 has "TD01167104") that are tagged O. This is the label-noise risk when mixing with synthetic data.
 - Total can have more than one tagged word in some receipts (642 TOTAL words vs at most 624 receipts with a TOTAL). Not investigated.

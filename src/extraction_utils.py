@@ -60,4 +60,15 @@ def make_chunks(words, bboxes, tag_ids, tag_names, size=150):
             "labels": [LABEL2ID[b] for b in bio],
         })
     return chunks
-    
+
+def decode_predictions(pred_ids, label_ids, id2label):
+    """Drop positions whose label is -100; map ids to label strings, one list per chunk."""
+    if len(pred_ids) != len(label_ids):
+        raise ValueError("pred_ids and label_ids must have the same number of chunks")
+    y_true, y_pred = [], []
+    for p_row, l_row in zip(pred_ids, label_ids):
+        if len(p_row) != len(l_row):
+            raise ValueError("a prediction row and its label row differ in length")
+        y_true.append([id2label[l] for p, l in zip(p_row, l_row) if l != -100])
+        y_pred.append([id2label[p] for p, l in zip(p_row, l_row) if l != -100])
+    return y_true, y_pred
