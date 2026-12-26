@@ -45,3 +45,14 @@ def build_groups(n, pairs):
             parent[max(ra, rb)] = min(ra, rb)
 
     return [find(i) for i in range(n)]
+
+def make_train_val(n, drop, pairs, val_fraction=0.1, seed=42):
+    """Train/val split over receipts 0..n-1: drop some, keep duplicate pairs together."""
+    drop = set(drop)
+    groups = build_groups(n, pairs)                  # group id per ORIGINAL index
+    kept = [i for i in range(n) if i not in drop]
+    sub_groups = [groups[i] for i in kept]
+    tr, va = split_receipts(sub_groups, val_fraction, seed)   # positions within `kept`
+    train = [kept[p] for p in tr]
+    val = [kept[p] for p in va]
+    return sorted(train), sorted(val)
