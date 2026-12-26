@@ -1,3 +1,7 @@
+from seqeval.metrics import classification_report
+from seqeval.scheme import IOB2
+
+
 def chunk_ranges(n_words, size):
     """Split n_words word positions into consecutive (start, end) ranges, end exclusive."""
     if size<=0:
@@ -15,3 +19,19 @@ def normalize_boxes(boxes):
         normalized_box =[min(max(v, 0), 1000) for v in box]
         normalized_boxes.append(normalized_box)
     return normalized_boxes
+
+def per_field_report(y_true, y_pred):
+    """Strict entity-level precision/recall/F1 per field, plus micro-averaged 'overall'."""
+    raw=classification_report(y_true, y_pred, mode="strict", scheme=IOB2, output_dict=True)
+    result={}
+    for key, m in raw.items():
+        if key in ("macro avg", "weighted avg"):
+            continue
+        name="overall" if key=="micro avg" else key 
+        result[name]={
+             "precision": float(m["precision"]),
+            "recall": float(m["recall"]),
+            "f1": float(m["f1-score"]),
+            "support": int(m["support"]),
+        }
+    return result

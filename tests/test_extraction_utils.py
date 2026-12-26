@@ -1,5 +1,5 @@
 import pytest
-from extraction_utils import chunk_ranges, normalize_boxes
+from extraction_utils import chunk_ranges, normalize_boxes, per_field_report
 
 def test_empty():
     assert chunk_ranges(0, 150) == []
@@ -41,3 +41,25 @@ def test_does_not_mutate_input():
 
 def test_normalize_empty():
     assert normalize_boxes([]) == []
+
+def test_report_boundary_mismatch():
+    y_true = [["B-COMPANY", "I-COMPANY", "O", "B-DATE"]]
+    y_pred = [["B-COMPANY", "O", "O", "B-DATE"]]
+    r = per_field_report(y_true, y_pred)
+    assert r["COMPANY"]["f1"] == pytest.approx(0.0)
+    assert r["COMPANY"]["support"] == 1
+    assert r["DATE"]["f1"] == pytest.approx(1.0)
+    assert r["overall"]["f1"] == pytest.approx(0.5)
+
+def test_report_perfect():
+    y = [["B-TOTAL", "O", "B-DATE", "I-DATE"]]
+    r = per_field_report(y, y)
+    assert r["TOTAL"]["f1"] == pytest.approx(1.0)
+    assert r["DATE"]["f1"] == pytest.approx(1.0)
+    assert r["overall"]["f1"] == pytest.approx(1.0)
+
+def test_report_order_id_field():
+    # ORDER_ID contains an underscore; make sure it survives as a key.
+    y = [["B-ORDER_ID", "O"]]
+    r = per_field_report(y, y)
+    assert r["ORDER_ID"]["f1"] == pytest.approx(1.0)
