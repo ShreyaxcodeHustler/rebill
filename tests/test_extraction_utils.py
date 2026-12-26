@@ -1,5 +1,9 @@
 import pytest
 from extraction_utils import chunk_ranges, normalize_boxes, per_field_report, align_labels
+from extraction_utils import make_chunks
+import labels
+
+REAL_NAMES = ["S-COMPANY", "S-DATE", "S-ADDRESS", "S-TOTAL", "O"]
 
 def test_empty():
     assert chunk_ranges(0, 150) == []
@@ -79,3 +83,28 @@ def test_align_length_matches_word_ids():
 def test_align_label_zero_is_kept():
     # label id 0 is a real label, not "missing"
     assert align_labels([None, 0, None], [0]) == [-100, 0, -100]
+def test_make_chunks_single_chunk():
+    words = ["ACME", "SDN", "BHD", "TOTAL", "9.00"]
+    boxes = [[0, 0, 10, 10]] * 5
+    out = make_chunks(words, boxes, [0, 0, 0, 4, 3], REAL_NAMES, size=150)
+    assert len(out) == 1
+    assert out[0]["words"] == words
+    expected = ["B-COMPANY", "I-COMPANY", "I-COMPANY", "O", "B-TOTAL"]
+    assert out[0]["labels"] == [labels.LABEL2ID[x] for x in expected]
+
+def test_make_chunks_span_restarts_with_B():
+    words = ["a", "b", "c", "d", "e"]
+    boxes = [[0, 0, 1, 1]] * 5
+    out = make_chunks(words, boxes, [0, 0, 0, 0, 4], REAL_NAMES, size=2)
+    assert len(out) == 3
+    for c in out:
+        assert len(c["words"]) == len(c["boxes"]) == len(c["labels"])
+    assert out[1]["labels"] == [labels.LABEL2ID["B-COMPANY"], labels.LABEL2ID["I-COMPANY"]]
+    assert out[2]["labels"] == [labels.LABEL2ID["O"]]
+
+def test_make_chunks_clamps_boxes():
+    out = make_chunks(["a"], [[-5, 0, 1003, 1200]], [4], REAL_NAMES)
+    assert out[0]["boxes"] == [[0, 0, 1000, 1000]]
+
+def test_make_chunks_empty():
+    assert make_chunks([], [], [], REAL_NAMES) == []

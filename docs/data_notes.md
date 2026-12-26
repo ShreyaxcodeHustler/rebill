@@ -46,7 +46,8 @@ Consequence: never hardcode the names list. Read it from `ds["train"].features["
 
 - Train and test have similar length distributions.
 - About 1 in 6 receipts exceeds 150 words, so chunking triggers often. No receipt exceeds 240 words, so at most 2 chunks of 150 are needed.
-- HYPOTHESIS: 150 words is about 300-450 sub-tokens (2-3 per word), under LayoutLMv3's 512 limit. To be measured when I tokenise.
+- Initial measurement: in the first 100 train receipts, 150-word chunking produced 112 chunks with mean 247 tokens, max 419 tokens, and 0 chunks over 512.
+- Full-dataset measurement: train has 721 chunks with mean 252.61303744798892 tokens, max 440 tokens, and 0 chunks over 512; test has 406 chunks with mean 246.60591133004925 tokens, max 436 tokens, and 0 chunks over 512.
 
 ## 6. Tag frequency (train, word level)
 
@@ -108,4 +109,3 @@ This check only finds absent labels. It cannot find labels on the wrong words (s
 - Check full-dataset box ranges (min/max, x1 < x0).
 - Look at receipts 12 vs 15 and 16 vs 18 as images.
 - Larger label-noise audit with images.
-- Measure sub-tokens per word and the chunk length in tokens.

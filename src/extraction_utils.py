@@ -1,5 +1,6 @@
 from seqeval.metrics import classification_report
 from seqeval.scheme import IOB2
+from labels import to_bio, LABEL2ID
 
 
 def chunk_ranges(n_words, size):
@@ -48,3 +49,15 @@ def align_labels(word_ids, word_labels):
             out.append(-100)
         prev=w
     return out
+def make_chunks(words, bboxes, tag_ids, tag_names, size=150):
+    """Split one receipt into chunks of <= size words, with clamped boxes and label ids."""
+    chunks=[]
+    for (s,e) in chunk_ranges(len(words),size):
+        bio = to_bio(tag_names, tag_ids[s:e])   # per chunk, so a split span restarts with B-
+        chunks.append({
+            "words": words[s:e],
+            "boxes": normalize_boxes(bboxes[s:e]),
+            "labels": [LABEL2ID[b] for b in bio],
+        })
+    return chunks
+    
