@@ -1,5 +1,6 @@
 import pytest
-from splits import split_receipts
+from splits import split_receipts, build_groups
+
 
 def test_split_disjoint_and_complete():
     train, val = split_receipts(list(range(100)))
@@ -27,3 +28,17 @@ def test_split_keeps_groups_together():
 def test_split_bad_fraction_raises(frac):
     with pytest.raises(ValueError):
         split_receipts([0, 1, 2], frac)
+
+def test_groups_no_pairs():
+    assert build_groups(3, []) == [0, 1, 2]
+
+def test_groups_pair():
+    g = build_groups(4, [(0, 2)])
+    assert g == [0, 1, 0, 3]
+
+def test_groups_transitive():
+    g = build_groups(5, [(0, 1), (1, 2)])
+    assert g == [0, 0, 0, 3, 4]
+
+def test_groups_id_is_smallest_index():
+    assert build_groups(5, [(4, 1), (1, 3)]) == [0, 1, 2, 1, 1]

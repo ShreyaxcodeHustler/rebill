@@ -90,9 +90,9 @@ This check only finds absent labels. It cannot find labels on the wrong words (s
 
 ## 9. Oddities and open questions
 
-- Possible duplicate receipts in train: indices 12 and 15 (HOME MASTER HARDWARE & ELECTRICAL, total 15.90); indices 16 and 18 (LIGHTROOM GALLERY SDN BHD, total 73.00). Not checked visually. They could be the same receipt twice or two purchases.
-  - If duplicates exist across train and test, test scores are inflated (leakage).
-  - Useful later as a real-data test case for Stage 3 (duplicate detection).
+- Duplicate measurement: 2 exact duplicate pairs in train, 0 exact duplicate pairs in test, and 0 exact duplicate pairs across train vs test. No near-duplicates are found at Jaccard 0.9 (untested threshold, not yet inspected).
+- Receipt indices 12 and 15 are not exact duplicates; their Jaccard similarity is 0.699.
+- Useful later as a real-data test case for Stage 3 (duplicate detection).
 - Label scheme: no ORDER_ID or ITEM tags exist in SROIE (those 2 of my 6 fields come only from synthetic data). Receipts do contain invoice/document numbers (receipt 0 has "TD01167104") that are tagged O. This is the label-noise risk when mixing with synthetic data.
 - Total can have more than one tagged word in some receipts (642 TOTAL words vs at most 624 receipts with a TOTAL). Not investigated.
 
@@ -107,5 +107,4 @@ This check only finds absent labels. It cannot find labels on the wrong words (s
 ## 11. TODO (measure later)
 
 - Check full-dataset box ranges (min/max, x1 < x0).
-- Look at receipts 12 vs 15 and 16 vs 18 as images.
 - Larger label-noise audit with images.
