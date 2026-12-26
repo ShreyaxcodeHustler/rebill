@@ -1,3 +1,0 @@
-"""def test_label_order(): to test to_bio in labels.py
-    assert labels.LABELS[:5] == ["O", "B-COMPANY", "I-COMPANY", "B-DATE", "I-DATE"]
-    assert len(labels.LABELS) == 13"""

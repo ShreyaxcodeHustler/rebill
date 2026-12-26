@@ -1,5 +1,5 @@
 import pytest
-from extraction_utils import chunk_ranges
+from extraction_utils import chunk_ranges, normalize_boxes
 
 def test_empty():
     assert chunk_ranges(0, 150) == []
@@ -26,3 +26,18 @@ def test_covers_every_word_once():
 def test_bad_size_raises():
     with pytest.raises(ValueError):
         chunk_ranges(10, 0)
+
+def test_in_range_unchanged():
+    boxes = [[0, 10, 500, 1000], [100, 200, 300, 400]]
+    assert normalize_boxes(boxes) == boxes
+
+def test_clamps_out_of_range():
+    assert normalize_boxes([[-5, 0, 1003, 1200]]) == [[0, 0, 1000, 1000]]
+
+def test_does_not_mutate_input():
+    boxes = [[-5, 0, 1003, 1200]]
+    normalize_boxes(boxes)
+    assert boxes == [[-5, 0, 1003, 1200]]
+
+def test_normalize_empty():
+    assert normalize_boxes([]) == []

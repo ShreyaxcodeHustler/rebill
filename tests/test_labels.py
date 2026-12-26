@@ -2,6 +2,8 @@ import pytest
 import labels
 
 NAMES = ["O", "S-COMPANY", "S-DATE", "S-ADDRESS", "S-TOTAL"]
+REAL_SROIE_NAMES = ["S-COMPANY", "S-DATE", "S-ADDRESS", "S-TOTAL", "O"]
+
 
 
 def test_adjacent_same_field():
@@ -28,3 +30,7 @@ def test_unknown_field_raises():
     # The test passes only if to_bio raises ValueError. If it returns normally, the test fails.
     with pytest.raises(ValueError):
         labels.to_bio(["O", "S-WEIRD"], [1])
+
+def test_real_sroie_order():
+    assert labels.to_bio(REAL_SROIE_NAMES, [4, 0, 0, 4, 1]) == [
+        "O", "B-COMPANY", "I-COMPANY", "O", "B-DATE"]
