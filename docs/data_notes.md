@@ -75,7 +75,12 @@ Consequence: never hardcode the names list. Read it from `ds["train"].features["
 This check only finds absent labels. It cannot find labels on the wrong words (see section 8), so it is a lower bound on noise.
 
 ## 8. Label noise
-
+- Position of the TOTAL tag when the amount repeats (train, 506 receipts with exactly one
+  TOTAL word and a plain amount): amount appears once 150; repeated with the tag on the first
+  occurrence 124; repeated with the tag on a later occurrence 232. No consistent position rule.
+  Scoring by value instead of position lifts validation TOTAL F1 from 0.646 to 0.862, so much
+  of the strict TOTAL error is position ambiguity.
+  
 - Receipt 0 (train) has two fields clearly wrong (company, total), with the address possibly incomplete:
   - Company: the real name ("tan woon yann", "BOOK TA .K (TAMAN DAYA) SDN BHD") is tagged O. Only "TAMAN DAYA," on the address line is tagged COMPANY.
   - Total: the tag is on the unit price `9.000`. The amounts `9.00` and "Round'd Total (RM): 9.00" are tagged O.

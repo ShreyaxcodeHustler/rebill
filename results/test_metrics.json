@@ -1,0 +1,43 @@
+{
+  "checkpoint": "best_model.pt (epoch 9, val strict F1 0.8101, picked on validation)",
+  "dataset": "mp-02/sroie test, 347 receipts, 406 chunks of <=150 words",
+  "primary_metric": "strict entity-level F1 (seqeval IOB2), computed per chunk; NOT the official SROIE metric",
+  "report": {
+    "ADDRESS": {
+      "precision": 0.8225806451612904,
+      "recall": 0.7149532710280374,
+      "f1": 0.7650000000000001,
+      "support": 428
+    },
+    "COMPANY": {
+      "precision": 0.9121813031161473,
+      "recall": 0.9526627218934911,
+      "f1": 0.9319826338639652,
+      "support": 338
+    },
+    "DATE": {
+      "precision": 0.9476744186046512,
+      "recall": 0.9673590504451038,
+      "f1": 0.9574155653450809,
+      "support": 337
+    },
+    "TOTAL": {
+      "precision": 0.6237373737373737,
+      "recall": 0.7138728323699421,
+      "f1": 0.6657681940700808,
+      "support": 346
+    },
+    "overall": {
+      "precision": 0.8197952218430035,
+      "recall": 0.828847481021394,
+      "f1": 0.8242964996568292,
+      "support": 1449
+    }
+  },
+  "value_level_f1_secondary": {
+    "ADDRESS": 0.7650000000000001,
+    "COMPANY": 0.939184880282915,
+    "DATE": 0.983872593930414,
+    "TOTAL": 0.8712984054669703
+  }
+}
