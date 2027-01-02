@@ -1,6 +1,6 @@
-"""How much accuracy does OCR cost? Same model, same receipts: dataset words vs Tesseract words.
+"""How much accuracy does OCR cost? Same model, same receipts: dataset words vs OCR words.
 
-  python scripts/eval_ocr.py CHECKPOINT OUT_DIR
+  python scripts/eval_ocr.py CHECKPOINT OUT_DIR [--engine tesseract|doctr]
 
 Uses the 62 SROIE validation receipts (the test set is not touched). A value counts as correct
 only if the text matches the gold value after removing case, spaces and punctuation.
@@ -42,6 +42,16 @@ def count(totals, gold, pred):
         c["pred"] += len(p)
 
 
+def word_hits(totals, row_words, labels, ocr_words):
+    """Did OCR read the gold field words at all? Separates OCR errors from model errors."""
+    seen = {key(w) for w in ocr_words}
+    for word, label in zip(row_words, labels):
+        field = label.partition("-")[2]
+        if field in totals and key(word):
+            totals[field][0] += key(word) in seen
+            totals[field][1] += 1
+
+
 def scores(totals):
     out = {}
     for field, c in totals.items():
@@ -56,6 +66,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkpoint")
     parser.add_argument("out_dir", type=Path)
+    parser.add_argument("--engine", choices=["tesseract", "doctr"], default="tesseract")
     args = parser.parse_args()
 
     ds = load_dataset("mp-02/sroie", split="train")
@@ -71,21 +82,26 @@ def main():
     model.to(device)
 
     totals = {mode: {f: {"hit": 0, "gold": 0, "pred": 0} for f in FIELDS_SCORED}
-              for mode in ("dataset_words", "tesseract_words")}
+              for mode in ("dataset_words", "ocr_words")}
+    read = {f: [0, 0] for f in FIELDS_SCORED}  # field -> [gold words OCR read, gold words]
     for i in indices:
         row = ds[i]
-        gold = fields_from_labels(row["words"], to_bio(names, row["ner_tags"]))
+        labels = to_bio(names, row["ner_tags"])
+        gold = fields_from_labels(row["words"], labels)
+        ocr = run_ocr(row["image"], args.engine)
+        word_hits(read, row["words"], labels, ocr[0])
         for mode, (words, boxes) in {
             "dataset_words": (row["words"], row["bboxes"]),
-            "tesseract_words": run_ocr(row["image"]),
+            "ocr_words": ocr,
         }.items():
             pred = predict_fields(model, tok, image_proc, row["image"], words, boxes)
             count(totals[mode], gold, pred)
 
-    result = {"receipts": len(indices), "checkpoint": args.checkpoint,
+    result = {"receipts": len(indices), "checkpoint": args.checkpoint, "engine": args.engine,
+              "ocr_word_recall": {f: round(h / n, 3) if n else 0.0 for f, (h, n) in read.items()},
               **{mode: scores(t) for mode, t in totals.items()}}
     print(json.dumps(result, indent=2))
-    (args.out_dir / "ocr_val_metrics.json").write_text(json.dumps(result, indent=2))
+    (args.out_dir / f"ocr_val_{args.engine}.json").write_text(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
