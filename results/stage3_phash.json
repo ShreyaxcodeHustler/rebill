@@ -1,0 +1,19 @@
+{
+  "threshold_bits_chosen_on_dev": 37,
+  "false_alarm_pairs": "1 of 19900",
+  "closest_different_bills_bits": 32,
+  "detection_rate": {
+    "recompressed": 1.0,
+    "resized": 1.0,
+    "darker": 1.0,
+    "blurred": 1.0,
+    "cropped_3pct": 0.045,
+    "rotated_2deg": 0.96
+  },
+  "test_invoices": 200,
+  "real_sroie_pairs_bits": {
+    "train12-train15": 0,
+    "train16-train18": 0,
+    "train453-test176": 0
+  }
+}
