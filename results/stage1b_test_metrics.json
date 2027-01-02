@@ -1,0 +1,80 @@
+{
+  "model": "SROIE + synthetic, checkpoint chosen on SROIE val",
+  "sroie_test": {
+    "ADDRESS": {
+      "precision": 0.8590785907859079,
+      "recall": 0.7406542056074766,
+      "f1": 0.7954830614805521,
+      "support": 428
+    },
+    "COMPANY": {
+      "precision": 0.9312320916905444,
+      "recall": 0.9615384615384616,
+      "f1": 0.9461426491994178,
+      "support": 338
+    },
+    "DATE": {
+      "precision": 0.9452449567723343,
+      "recall": 0.973293768545994,
+      "f1": 0.9590643274853802,
+      "support": 337
+    },
+    "TOTAL": {
+      "precision": 0.7091503267973857,
+      "recall": 0.6271676300578035,
+      "f1": 0.6656441717791411,
+      "support": 346
+    },
+    "overall": {
+      "precision": 0.8657913931436907,
+      "recall": 0.8191856452726018,
+      "f1": 0.8418439716312056,
+      "support": 1449
+    }
+  },
+  "synthetic_test_unseen_names": {
+    "ADDRESS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 200
+    },
+    "COMPANY": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 200
+    },
+    "DATE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 200
+    },
+    "ITEM": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 503
+    },
+    "ORDER_ID": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 200
+    },
+    "TOTAL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 200
+    },
+    "overall": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1503
+    }
+  },
+  "stage1a_sroie_test_f1": 0.8243
+}
