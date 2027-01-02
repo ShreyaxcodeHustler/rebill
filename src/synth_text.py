@@ -102,9 +102,10 @@ def _order_id(rng):
     return f"{rng.randint(2024, 2026)} {digits(4)} {digits(4)}"   # multi-word id
 
 
-def generate_invoice(rng):
-    """One invoice. rng is a random.Random, so the same seed gives the same invoice."""
-    company = f"{rng.choice(COMPANY_STEMS)} {rng.choice(COMPANY_NOUNS)} {rng.choice(COMPANY_SUFFIXES)}"
+def generate_invoice(rng, stems=COMPANY_STEMS, brands=BRANDS):
+    """One invoice. rng is a random.Random, so the same seed gives the same invoice.
+    stems / brands: name pools, so a test set can use names never seen in training."""
+    company = f"{rng.choice(stems)} {rng.choice(COMPANY_NOUNS)} {rng.choice(COMPANY_SUFFIXES)}"
     city = rng.choice(list(CITIES))
     areas, pin = CITIES[city]
     pin6 = pin + "".join(rng.choice("0123456789") for _ in range(3))
@@ -118,7 +119,7 @@ def generate_invoice(rng):
 
     items, subtotal = [], 0
     for _ in range(rng.randint(1, 4)):
-        name = f"{rng.choice(BRANDS)} {rng.choice(TYPES)} {rng.choice(VARIANTS)}"
+        name = f"{rng.choice(brands)} {rng.choice(TYPES)} {rng.choice(VARIANTS)}"
         qty = rng.randint(1, 3)
         unit = rng.randint(99, 14999) * 100 + rng.choice((0, 0, 50, 99))
         items.append((name, qty, unit))
